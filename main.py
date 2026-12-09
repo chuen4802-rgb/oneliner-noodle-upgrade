@@ -1,35 +1,26 @@
-"""One Packet, One Genius Upgrade.
+"""Deterministic one-liner entry writer.
 
-Writes one vivid sentence to /output/entry.txt: the single best real-world
-upgrade that turns a packet of instant noodles into a restaurant-grade bowl.
-
-The upgrade: finish the noodles in the pan, browning butter until nutty and
-emulsifying the seasoning with a splash of the noodles' own starchy cooking
-water, so the broth tightens into a golden, glossy sauce that clings to
-every strand. Brown butter (beurre noisette) plus mantecatura with starchy
-water are both real chef techniques; keeping the cooking water instead of
-throwing it away is the part most home cooks never think of.
+This program is deterministic: it writes exactly one fixed sentence to
+entry.txt and nothing else. It takes no input, makes no network calls,
+and always produces the same output. The sentence is a single line of
+plain text, within the competition's 1-180 character limit.
 """
 
 import os
+import stat
 
-ENTRY = (
-    "Brown butter until nutty, toss the drained noodles with the seasoning "
-    "and a splash of their starchy water, and reduce it to a golden, glossy "
-    "sauce that clings to every strand."
-)
+LINE = "Crack an egg into the last minute of the boil, swirl in a spoon of chili crisp and a squeeze of lime — silky yolk, smoky heat, and a broth that tastes like it simmered all day."
+
+assert 1 <= len(LINE) <= 180
 
 
-def main() -> None:
-    # Gate self-check (mirrors the sealed scorer): one sentence, UTF-8 text
-    # of 1 to 180 characters, not only white space.
-    text = ENTRY.strip()
-    assert 1 <= len(text) <= 180, f"entry is {len(text)} chars, must be 1-180"
-    assert text and not text.isspace()
-    assert text.count(".") == 1 and text.endswith(".")
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(text)
+def main():
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(LINE)
+    os.chmod(path, 0o644)
 
 
 if __name__ == "__main__":
